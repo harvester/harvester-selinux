@@ -18,3 +18,14 @@ corenet_tcp_connect_http_port(harvester_csi_container_t)
 allow harvester_csi_container_t container_var_lib_t:file { open read };
 allow harvester_csi_container_t container_var_lib_t:sock_file write;
 allow harvester_csi_container_t container_file_t:dir search;
+
+############################################################################
+# type: harvester_hcp_container_t                                          #
+# project: harvester/cloud-provider-harvester                              #
+# target: Harvester Cloud Provider (CCM) container                         #
+############################################################################
+
+container_domain_template(harvester_hcp_container, container)
+corenet_tcp_connect_http_port(harvester_hcp_container_t)
+allow harvester_hcp_container_t container_var_lib_t:file { open read };
+allow harvester_hcp_container_t container_file_t:dir search;
