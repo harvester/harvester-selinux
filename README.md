@@ -54,14 +54,13 @@ For `harvester-csi-driver` (>= 0.1.33), set:
 --set podSecurityContext.seLinuxOptions.level=s0
 ```
 
+The `level` is required for `harvester-csi-driver`: when only `type` is set, containerd assigns each container in the pod a different MCS category pair, and the sidecars can no longer access the pod's shared volumes (e.g. the projected service account token).
+
 For `harvester-cloud-provider` (>= 0.2.18), set:
 
 ```bash
---set podSecurityContext.seLinuxOptions.type=harvester_hcp_container_t \
---set podSecurityContext.seLinuxOptions.level=s0
+--set podSecurityContext.seLinuxOptions.type=harvester_hcp_container_t
 ```
-
-The `level` is required: when only `type` is set, containerd assigns each container in the pod a different MCS category pair, and the sidecars or containers can no longer access shared volumes (e.g. the projected service account token).
 
 ## Support Matrix
 

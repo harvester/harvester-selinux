@@ -347,7 +347,7 @@ function main(){
     # uses port 10259. We configure --secure-port=10260 to avoid port conflict on the host network.
     declare -A COMPONENTS=(
         [harvester-csi-driver]="kube-system deployment harvester-csi-driver-controllers component=csi-controllers harvester-csi-driver-controllers:csi-provisioner:harvester_csi_container_t;harvester-csi-driver-controllers:csi-attacher:harvester_csi_container_t;harvester-csi-driver-controllers:csi-resizer:harvester_csi_container_t;harvester-csi-driver-controllers:csi-snapshotter:harvester_csi_container_t harvester/harvester-csi-driver --version 0.1.33 --set replicasCount=1 --set podSecurityContext.seLinuxOptions.type=harvester_csi_container_t --set podSecurityContext.seLinuxOptions.level=s0"
-        [harvester-cloud-provider]="kube-system deployment harvester-cloud-provider app.kubernetes.io/name=harvester-cloud-provider harvester-cloud-provider:harvester-cloud-provider:harvester_hcp_container_t harvester/harvester-cloud-provider --version 0.2.18 --set replicas=1 --set podSecurityContext.seLinuxOptions.type=harvester_hcp_container_t --set podSecurityContext.seLinuxOptions.level=s0 --set extraArgs[0]=--secure-port=10260"
+        [harvester-cloud-provider]="kube-system deployment harvester-cloud-provider app.kubernetes.io/name=harvester-cloud-provider harvester-cloud-provider:harvester-cloud-provider:harvester_hcp_container_t harvester/harvester-cloud-provider --version 0.2.18 --set replicas=1 --set podSecurityContext.seLinuxOptions.type=harvester_hcp_container_t --set extraArgs[0]=--secure-port=10260"
     )
 
     for CHART_NAME in "${!COMPONENTS[@]}"; do
