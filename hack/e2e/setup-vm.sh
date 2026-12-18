@@ -26,6 +26,7 @@ function verifyPolicyPresence() {
     local types=(
         "rke2_service_t"
         "harvester_csi_container_t"
+        "harvester_hcp_container_t"
     )
 
     for p in "${pkgs[@]}"; do
@@ -340,8 +341,13 @@ function main(){
     # harvester-csi-driver: seLinuxOptions.level=s0 is required. With type only, containerd gives
     # each container its own MCS categories and the sidecars get denied on the pod's shared
     # projected volume (service account token).
+    #
+    # harvester-cloud-provider: chart runs with hostNetwork=true and defaults to secure-port 10258.
+    # RKE2's embedded cloud-controller-manager already listens on host port 10258, and kube-scheduler
+    # uses port 10259. We configure --secure-port=10260 to avoid port conflict on the host network.
     declare -A COMPONENTS=(
         [harvester-csi-driver]="kube-system deployment harvester-csi-driver-controllers component=csi-controllers harvester-csi-driver-controllers:csi-provisioner:harvester_csi_container_t;harvester-csi-driver-controllers:csi-attacher:harvester_csi_container_t;harvester-csi-driver-controllers:csi-resizer:harvester_csi_container_t;harvester-csi-driver-controllers:csi-snapshotter:harvester_csi_container_t harvester/harvester-csi-driver --version 0.1.33 --set replicasCount=1 --set podSecurityContext.seLinuxOptions.type=harvester_csi_container_t --set podSecurityContext.seLinuxOptions.level=s0"
+        [harvester-cloud-provider]="kube-system deployment harvester-cloud-provider app.kubernetes.io/name=harvester-cloud-provider harvester-cloud-provider:harvester-cloud-provider:harvester_hcp_container_t harvester/harvester-cloud-provider --version 0.2.18 --set replicas=1 --set podSecurityContext.seLinuxOptions.type=harvester_hcp_container_t --set extraArgs[0]=--secure-port=10260"
     )
 
     for CHART_NAME in "${!COMPONENTS[@]}"; do
@@ -360,7 +366,9 @@ function main(){
             "${CHART_REF}" \
             "${EXTRA_HELM_ARGS}"
 
-        verifyCSISocket
+        if [[ "${CHART_NAME}" == "harvester-csi-driver" ]]; then
+            verifyCSISocket
+        fi
 
         # 2. Run E2E SELinux verification for every (podPrefix,container,type) triplet.
         IFS_BAK="$IFS"; IFS=';'

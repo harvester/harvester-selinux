@@ -1,10 +1,10 @@
 images:
 - location: https://download.opensuse.org/distribution/leap/16.0/appliances/Leap-16.0-Minimal-VM.x86_64-Cloud.qcow2
   arch: x86_64
-  digest: "sha256:6f41376091084719bdf0a7854e8498cddc0ec8fbbe45b0f4d6317da9ac368c70"
+  digest: "sha256:8b48f9d30db5e33f2543d6bfe1f30dd8eeaad382906d4129e7e00c2da5b9e42e"
 - location: https://download.opensuse.org/distribution/leap/16.0/appliances/Leap-16.0-Minimal-VM.aarch64-Cloud.qcow2
   arch: aarch64
-  digest: "sha256:b2da386b7af09f5ece0681c6659cf1f7a6f034799f0c04029c7890c75816c18f"
+  digest: "sha256:f2db6639229afce8cf4cdbb1b142116075af8d64fc82489bf26f4be8c3a06217"
 provision:
 - mode: system
   script: |

@@ -45,14 +45,22 @@ Verify the modules are loaded:
 semodule -l | grep harvester
 ```
 
-Installing the RPM is not enough on its own: charts must be configured to run in the provided SELinux types. For `harvester-csi-driver` (>= 0.1.33), set:
+Installing the RPM is not enough on its own: charts must be configured to run in the provided SELinux types.
+
+For `harvester-csi-driver` (>= 0.1.33), set:
 
 ```bash
 --set podSecurityContext.seLinuxOptions.type=harvester_csi_container_t \
 --set podSecurityContext.seLinuxOptions.level=s0
 ```
 
-The `level` is required: when only `type` is set, containerd assigns each container in the pod a different MCS category pair, and the sidecars can no longer access the pod's shared volumes (e.g. the projected service account token).
+The `level` is required for `harvester-csi-driver`: when only `type` is set, containerd assigns each container in the pod a different MCS category pair, and the sidecars can no longer access the pod's shared volumes (e.g. the projected service account token).
+
+For `harvester-cloud-provider` (>= 0.2.18), set:
+
+```bash
+--set podSecurityContext.seLinuxOptions.type=harvester_hcp_container_t
+```
 
 ## Support Matrix
 
@@ -70,9 +78,10 @@ All distributions are covered by end-to-end tests in CI.
 
 ## Coverage
 
-| Component            | Container                                                         | SELinux type                | Status      |
-| :------------------- | :---------------------------------------------------------------- | :-------------------------- | :---------- |
-| Harvester CSI Driver | [csi-controllers] (provisioner, attacher, resizer, snapshotter)   | `harvester_csi_container_t` | Development |
+| Component                | Container                                                         | SELinux type                | Status      |
+| :----------------------- | :---------------------------------------------------------------- | :-------------------------- | :---------- |
+| Harvester CSI Driver     | [csi-controllers] (provisioner, attacher, resizer, snapshotter)   | `harvester_csi_container_t` | Development |
+| Harvester Cloud Provider | [harvester-cloud-provider]                                        | `harvester_hcp_container_t` | Development |
 
 > **Note:** Only the components listed above get a dedicated SELinux type. Other Harvester components and workloads use the default `container_t` type from `container-selinux`.
 
@@ -118,3 +127,4 @@ Testing RPMs are published to `https://rpm-testing.rancher.io/harvester/testing/
 
 [policy]: https://github.com/harvester/harvester-selinux/tree/main/policy
 [csi-controllers]: https://github.com/harvester/charts/blob/master/charts/harvester-csi-driver/templates/deployment.yaml
+[harvester-cloud-provider]: https://github.com/harvester/charts/blob/master/charts/harvester-cloud-provider/templates/deployment.yaml
